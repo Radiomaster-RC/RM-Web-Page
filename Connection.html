@@ -774,7 +774,7 @@
       background: linear-gradient(90deg, #eaf1ff 0%, #c3dafe 100%);
       border: 1.5px solid #3358e0;
       border-radius: 8px;
-      padding: 6px 24px 6px 10px;
+      padding: 6px 28px 6px 12px;
       font-size: 0.95em;
       font-family: 'Roboto', monospace;
       color: #3358e0;
@@ -784,8 +784,8 @@
       cursor: pointer;
       outline: none;
       margin-bottom: 2px;
-      min-width: 64px;
-      max-width: 90px;
+      min-width: 85px;
+      width: 100%;
       text-align: center;
       background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%233358e0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
@@ -11908,7 +11908,7 @@ const calibStyle = document.createElement('style');
         html += `
           <div style="margin-top:32px;width:100%;">
             <div data-i18n="keymode-title" style="color:#3358e0;font-weight:bold;font-size:1.13em;margin-bottom:10px;">按键模式设置</div>
-            <div id="keymode-selectors" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:520px;margin:0 auto;">
+            <div id="keymode-selectors" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:640px;margin:0 auto;">
             ${keyNames.map((k, i) => `
               <div style="display:flex;flex-direction:column;align-items:center;">
                 <span style="margin-bottom:6px;">${k}</span>
