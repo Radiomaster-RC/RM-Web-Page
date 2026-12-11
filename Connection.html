@@ -1330,8 +1330,8 @@ update over<body style="margin:0;">
           var commBtn = document.querySelector('.menu-btn[data-page="comm"]');
           if (commBtn) commBtn.style.display = 'none'; 
         -->
-        <!-- <button id="dev-uart"  data-i18n="comm-uart" class="menu-btn" data-page="comm">串口通信</button> -->
-        <button class="menu-btn" data-page="comm" style="display:none;">串口通信</button>
+        <button id="dev-uart"  data-i18n="comm-uart" class="menu-btn" data-page="comm">串口通信</button>
+        <!--button class="menu-btn" data-page="comm" style="display:none;">串口通信</button-->
         <!-- <button id="dev-attr"  data-i18n='attr-dev' class="menu-btn" data-page="attr" style="display:none;">设备概况</button> -->
         <button id="dev-attr"  data-i18n='attr-dev' class="menu-btn" data-page="attr" >设备概况</button>
         <!--<button data-i18n='config-dev' class="menu-btn" data-page="config">设备配置</button>
@@ -6298,6 +6298,7 @@ const calibStyle = document.createElement('style');
           serialBuffer = [];
           console.log('[YMODEM][SEND] 头包:', Array.from(header).map(b=>b.toString(16).padStart(2,'0')).join(' '));
           await writer.write(header);
+          await sleep(20); // 发送后延迟20ms，避免缓冲区溢出
           let gotAck = false;
           const start = Date.now();
           while (Date.now() - start < TIMEOUT) {
@@ -6359,6 +6360,7 @@ const calibStyle = document.createElement('style');
             serialBuffer = [];
             console.log(`[YMODEM][SEND] 数据包#${pktNum}:`, Array.from(pkt).map(b=>b.toString(16).padStart(2,'0')).join(' '));
             await writer.write(pkt);
+            await sleep(30); // 数据包发送后延迟30ms，避免缓冲区溢出
             try {
               let ack = await ymodemWaitAckFromSerialBuffer([ACK, NAK], TIMEOUT);
               if (ack === ACK) { console.log(`[YMODEM][RECV] 数据包#${pktNum} 收到ACK`); break; }
@@ -6378,6 +6380,7 @@ const calibStyle = document.createElement('style');
           serialBuffer = [];
           console.log('[YMODEM][SEND] EOT (0x04)');
           await writer.write(new Uint8Array([EOT]));
+          await sleep(20); // 发送后延迟20ms，避免缓冲区溢出
           try {
             let ack = await ymodemWaitAckFromSerialBuffer([ACK, NAK], TIMEOUT);
             if (ack === ACK) { console.log('[YMODEM][RECV] EOT收到ACK'); break; }
@@ -6400,6 +6403,7 @@ const calibStyle = document.createElement('style');
           serialBuffer = [];
           console.log('[YMODEM][SEND] 结束包:', Array.from(endPkt).map(b=>b.toString(16).padStart(2,'0')).join(' '));
           await writer.write(endPkt);
+          await sleep(20); // 发送后延迟20ms，避免缓冲区溢出
           try {
             let ack = await ymodemWaitAckFromSerialBuffer([ACK, NAK], TIMEOUT);
             if (ack === ACK) { console.log('[YMODEM][RECV] 结束包收到ACK'); break; }
@@ -11964,14 +11968,15 @@ const calibStyle = document.createElement('style');
       {
         // 顺序：单击(6), 双击(2), 三态(4), 双态(1)
         const keymodeOptions = [
-          [6, 3, 2, 0], // SA
-          [0, 0, 4, 1], // SB
-          [0, 0, 4, 1], // SC
-          [6, 3, 2, 0], // SD
-          [0, 0, 0, 1], // SE
+          [6, 3, 2, 5, 0], // SA
+          [0, 0, 4, 0, 1], // SB - 添加了触发、单击、双击、长按
+          [0, 0, 4, 0, 1], // SC - 添加了触发、单击、双击、长按
+          [6, 3, 2, 5, 0], // SD
+          [6, 0, 0, 0, 1], // SE - 添加了触发、单击、双击、长按
         ];
         const keyNames = ['SA', 'SB', 'SC', 'SD', 'SE'];
         const keymodeLabels = {
+		  5: { text: '长按', i18n: 'keymode-longPress' },
           6: { text: '触发', i18n: 'keymode-trigger' },
           3: { text: '单击', i18n: 'keymode-single' },
           2: { text: '双击', i18n: 'keymode-double' },
