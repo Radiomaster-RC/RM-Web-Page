@@ -5719,6 +5719,16 @@ const calibStyle = document.createElement('style');
                                       + LANGS[currentLang]['fw-file-size'] + fwFileData.length + LANGS[currentLang]['fw-file-bytes'];
         fwProgressBar.style.width = '0%';
         fwProgressText.textContent = '0%';
+
+        // 下位机已就绪（已检测到3+个0x43，upDataFlag==2）且为remote设备时，选择完固件自动开始更新
+        // 与 completeFwReadyCheck 中的自动上传策略保持一致：remote自动，sensor/transmitter手动
+        if (upDataFlag === 2 && upDataDev === 'remote' && fwFileData && writer && !_fwUploading) {
+          console.log('[FW] remote固件已选择且下位机就绪，自动开始烧录');
+          fwStatus.textContent = LANGS[currentLang]['fw-ready-update'];
+          setTimeout(() => {
+            if (!_fwUploading) beginFwUpload();
+          }, 200);
+        }
       };
       reader.readAsArrayBuffer(file);
     };
@@ -5886,11 +5896,13 @@ const calibStyle = document.createElement('style');
         if (b === 0x43) {
           fwCStreak++;
         } else {
-          fwCStreak = 0;
+          if(fwCStreak > 0)
+          fwCStreak --;
         }
         fwCRecentWindow.push(b);
         while (fwCRecentWindow.length > FW_C_WINDOW_SIZE) fwCRecentWindow.shift();
         if (fwCStreak >= 3 && !triggered) {
+          fwCStreak = 0;
           completeFwReadyCheck('连续3×C');
           triggered = true;
           // 继续处理剩余字节，不要提前return
