@@ -2327,30 +2327,31 @@ update over<body style="margin:0;">
         const rxVoltages = (window.deviceStats && window.deviceStats.rxVoltages) || {};
         const rxIds = Object.keys(rxVoltages);
         if (rxIds.length > 0) {
-          // 确保每个RX ID都有对应的显示元素
-          rxIds.forEach(id => {
-            let item = rxVoltageItems.querySelector(`.rx-voltage-item[data-rx-id="${id}"]`);
-            if (!item) {
-              item = document.createElement('span');
-              item.className = 'rx-voltage-item';
-              item.dataset.rxId = id;
-              item.style.cssText = 'display:flex;align-items:center;gap:6px;';
-              item.innerHTML = `<span style="color:#8ab4f8;">RX<sub style="font-size:0.7em;">${id}</sub>:</span>` +
-                `<span class="rx-voltage-value" style="font-family:'Roboto Mono',monospace;color:#fff;">--</span>`;
-              rxVoltageItems.appendChild(item);
-            }
-            const valueEl = item.querySelector('.rx-voltage-value');
-            const voltage = window.deviceStats.rxVoltages[id] / 10; // 转换为V
-            valueEl.textContent = voltage.toFixed(2) + 'V';
-            // 根据电压设置颜色
-            if (voltage >= 3.7) {
-              valueEl.style.color = '#2ecc71'; // 绿色：电压正常
-            } else if (voltage >= 3.3) {
-              valueEl.style.color = '#f1c40f'; // 黄色：电压偏低
-            } else {
-              valueEl.style.color = '#e74c3c'; // 红色：电压过低
-            }
-          });
+          // 只显示电压最高的RX；电压相同（如全为0）时显示ID最小的（keys按ID升序，仅大于时替换）
+          const bestId = rxIds.reduce((best, id) => rxVoltages[id] > rxVoltages[best] ? id : best);
+          let item = rxVoltageItems.querySelector(`.rx-voltage-item[data-rx-id="${bestId}"]`);
+          if (!item) {
+            // 最高电压的RX切换时，清掉旧项，只保留当前这一项
+            rxVoltageItems.innerHTML = '';
+            item = document.createElement('span');
+            item.className = 'rx-voltage-item';
+            item.dataset.rxId = bestId;
+            item.style.cssText = 'display:flex;align-items:center;gap:6px;';
+            item.innerHTML = `<span style="color:#8ab4f8;">RX<sub style="font-size:0.7em;">${bestId}</sub>:</span>` +
+              `<span class="rx-voltage-value" style="font-family:'Roboto Mono',monospace;color:#fff;">--</span>`;
+            rxVoltageItems.appendChild(item);
+          }
+          const valueEl = item.querySelector('.rx-voltage-value');
+          const voltage = rxVoltages[bestId] / 10; // 转换为V
+          valueEl.textContent = voltage.toFixed(2) + 'V';
+          // 根据电压设置颜色
+          if (voltage >= 3.7) {
+            valueEl.style.color = '#2ecc71'; // 绿色：电压正常
+          } else if (voltage >= 3.3) {
+            valueEl.style.color = '#f1c40f'; // 黄色：电压偏低
+          } else {
+            valueEl.style.color = '#e74c3c'; // 红色：电压过低
+          }
           rxVoltageDisplay.style.display = 'flex';
         } else {
           rxVoltageDisplay.style.display = 'none'; // 没有数据时隐藏
