@@ -4031,7 +4031,7 @@ update over<body style="margin:0;">
         }, 0);
         const allChannelsValid = window.carMidAdcReceived && validCount === CAR_CALIB_CHANNELS.length;
         console.log(`[校准检查] carMidAdcReceived=${window.carMidAdcReceived}, validCount=${validCount}/${CAR_CALIB_CHANNELS.length}, allChannelsValid=${allChannelsValid}`);
-        calibBtn.disabled = !allChannelsValid;
+        //calibBtn.disabled = !allChannelsValid; // 用户可自行判断是否完成，不做限制
         if (window.carMidAdcReceived && !allChannelsValid) {
           const channelText = isMT6 ? '两个通道' : '四个通道';
           const channelTextEn = isMT6 ? 'both channels' : 'all channels';
@@ -4115,7 +4115,7 @@ update over<body style="margin:0;">
           refRange: window._carCalibRefRange.slice()
         });
         if (window.carCalibState === 'calibrating') {
-          calibBtn.disabled = true;
+          //calibBtn.disabled = true; // 不再限制按钮，用户自行判断
           stepLabel.textContent = getCarCalibText(
             'car-calib-step-label-done',
             '已获取中立点，请拨动四个通道到最小和最大位置',
@@ -4272,7 +4272,7 @@ update over<body style="margin:0;">
           mt8CalibDbg('TX', '发送 0x04 请求 ADC');
           requestCarAdcData();
           window.carCalibState = 'calibrating';
-          calibBtn.disabled = true;
+          //calibBtn.disabled = true; // 不再限制按钮，用户自行判断
           calibBtn.textContent = LANGS[currentLang]['calib-done'] || '校准完成';
           stepLabel.textContent = getCarCalibText(
             'car-calib-step-label-range',
@@ -4282,18 +4282,7 @@ update over<body style="margin:0;">
           startCarAdcPolling();
           mt8CalibDbg('STATE', '已进入 calibrating, 启动 ADC 轮询', { bufLen: serialBuffer.length });
         } else if (window.carCalibState === 'calibrating') {
-          if (calibBtn.disabled) return;
-          const allReady = window.carMidAdcReceived &&
-            CAR_CALIB_CHANNELS.every((_, i) => isCarChannelSweepValid(i));
-          if (!allReady) {
-            window.alert(getCarCalibText(
-              'car-calib-not-ready',
-              '请先获取中立点，并将四个通道各扫过足够行程后再完成校准',
-              'Please capture center points and sweep all four channels through enough travel before finishing'
-            ));
-            scheduleCarCalibReadyState();
-            return;
-          }
+          // 不再校验行程有效性，用户自行判断后即可完成校准
           syncCarCalibLocalBeforeWrite();
           mt8CalibDbg('BTN', '点击: 校准完成, 发送 0x0A');
           sendCarCalibData();
