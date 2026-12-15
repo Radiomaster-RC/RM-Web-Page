@@ -1330,8 +1330,8 @@ update over<body style="margin:0;">
           var commBtn = document.querySelector('.menu-btn[data-page="comm"]');
           if (commBtn) commBtn.style.display = 'none'; 
         -->
-        <button id="dev-uart"  data-i18n="comm-uart" class="menu-btn" data-page="comm">串口通信</button>
-        <!--button class="menu-btn" data-page="comm" style="display:none;">串口通信</button-->
+        <!--button id="dev-uart"  data-i18n="comm-uart" class="menu-btn" data-page="comm">串口通信</button-->
+        <button class="menu-btn" data-page="comm" style="display:none;">串口通信</button>
         <!-- <button id="dev-attr"  data-i18n='attr-dev' class="menu-btn" data-page="attr" style="display:none;">设备概况</button> -->
         <button id="dev-attr"  data-i18n='attr-dev' class="menu-btn" data-page="attr" >设备概况</button>
         <!--<button data-i18n='config-dev' class="menu-btn" data-page="config">设备配置</button>
@@ -1891,7 +1891,8 @@ update over<body style="margin:0;">
         await navigateToLocalEspFlashPage();
       } else {
         await releaseSerialForEspFlash();
-        window.open(window.ESP_FLASH_OFFICIAL_URL, '_blank', 'noopener,noreferrer');
+        //window.open(window.ESP_FLASH_OFFICIAL_URL, '_blank', 'noopener,noreferrer');
+        window.location.assign(window.ESP_FLASH_OFFICIAL_URL);
       }
     }
 
@@ -14954,6 +14955,6 @@ window.addEventListener('load', function() {
 });
 
   </script>
-  <div id="app-version" style="position:fixed; bottom:10px; right:14px; color:#6b7a99; font-size:12px; z-index:1000; pointer-events:none;">Version 2.0.7</div>
+  <div id="app-version" style="position:fixed; bottom:10px; right:14px; color:#6b7a99; font-size:12px; z-index:1000; pointer-events:none;">Version 2.0.8</div>
 </body>
 </html> 
