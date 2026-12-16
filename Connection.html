@@ -5697,11 +5697,29 @@ const calibStyle = document.createElement('style');
     fwDeviceTypeSelect.onchange = function() {
       fwBinFileList.style.display = 'none';
       fwBinFileList.innerHTML = '';
+
+      // Internal ELRS (transmitter) 暂时不开放，选择时隐藏服务器加载按钮避免误导用户
+      const selectedType = fwDeviceTypeSelect.value;
+      if (selectedType === 'transmitter') {
+        fwLoadLocalBinBtn.style.display = 'none';
+        console.log('[FW] 选择 transmitter 类型，隐藏服务器加载按钮');
+      } else {
+        fwLoadLocalBinBtn.style.display = '';
+        console.log('[FW] 选择非 transmitter 类型，显示服务器加载按钮');
+      }
     };
     // 仅保留在线服务器加载：本地文件按钮与拖拽入口已移除；fwFileInput 仅用于承载在线固件 blob
     fwFileInput.onchange = function() {
       const file = fwFileInput.files[0];
       if (!file) { fwFileData = null; fwFileName.textContent = ''; return; }
+
+      // 如果选择的是 transmitter 类型，隐藏"从服务器加载固件"按钮
+      const selectedType = fwDeviceTypeSelect.value;
+      if (selectedType === 'transmitter') {
+        fwLoadLocalBinBtn.style.display = 'none';
+        console.log('[FW] transmitter 类型已加载固件，隐藏服务器加载按钮');
+      }
+
       const reader = new FileReader();
       reader.onload = function(e) {
         fwFileData = new Uint8Array(e.target.result);
@@ -14955,6 +14973,6 @@ window.addEventListener('load', function() {
 });
 
   </script>
-  <div id="app-version" style="position:fixed; bottom:10px; right:14px; color:#6b7a99; font-size:12px; z-index:1000; pointer-events:none;">Version 2.0.8</div>
+  <div id="app-version" style="position:fixed; bottom:10px; right:14px; color:#6b7a99; font-size:12px; z-index:1000; pointer-events:none;">Version 2.0.9</div>
 </body>
 </html> 
